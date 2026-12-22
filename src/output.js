@@ -3,8 +3,9 @@ import path from 'node:path';
 import { UsageError } from './config.js';
 import { CSV_HEADER, RENDERERS, csvRows } from './render/index.js';
 
+// PowerShell coi html,json là mảng và truyền xuống thành "html json".
 export function parseFormats(text = 'table') {
-  const formats = [...new Set(text.toLowerCase().split(',').map((name) => name.trim()).filter(Boolean))];
+  const formats = [...new Set(text.toLowerCase().split(/[\s,]+/).filter(Boolean))];
   const unknown = formats.filter((name) => !Object.hasOwn(RENDERERS, name));
   if (unknown.length || !formats.length) {
     throw new UsageError(`Định dạng không hỗ trợ: ${unknown.join(', ') || '(trống)'}. Dùng: ${Object.keys(RENDERERS).join(', ')}`);

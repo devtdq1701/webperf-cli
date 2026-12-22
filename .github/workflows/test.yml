@@ -33,4 +33,4 @@ jobs:
         shell: powershell
         run: |
           webperf.cmd run https://example.com -n 1 --format json > ps.json
-          webperf.cmd report ps.json --format md
+          webperf.cmd report ps.json --format md,html --out ps

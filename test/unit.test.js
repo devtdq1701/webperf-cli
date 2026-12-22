@@ -4,6 +4,7 @@ import { mergeThresholds, parseLimits, resolveSettings, sampleConfig } from '../
 import { exitCode, judge, median } from '../src/judge.js';
 import { summarize } from '../src/measure.js';
 import { formatValue } from '../src/metrics.js';
+import { parseFormats } from '../src/output.js';
 import { RENDERERS } from '../src/render/index.js';
 import { judged, measured } from './fixture.js';
 
@@ -97,4 +98,10 @@ test('mọi định dạng đều render được kết quả thường và kế
     assert.ok(render(judged()).length > 50);
     assert.ok(render(judge(measured({}, { error: 'x', metrics: undefined }), mergeThresholds())).length > 50);
   }
+});
+
+test('nhận danh sách định dạng ngăn bằng dấu phẩy hoặc dấu cách', () => {
+  assert.deepEqual(parseFormats('html, JSON'), ['html', 'json']);
+  assert.deepEqual(parseFormats('html json'), ['html', 'json']);
+  assert.throws(() => parseFormats(','), /không hỗ trợ/);
 });
