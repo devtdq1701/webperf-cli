@@ -2,9 +2,12 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Status
+## Development commands
 
-No code yet: this file records the design agreed on 2026-12-23. When code lands, add the real build/test commands here (including how to run a single test) and drop whatever the code already shows.
+- `npm ci`, then `npm test` (needs Chrome) or `npm run test:unit` (no browser)
+- One test: `node --test --test-name-pattern="median" test/unit.test.js`
+- Run from source: `node bin/webperf.js run https://example.com -n 1`
+- Release file: `npm pack`. On a version bump also update the file name in `.github/workflows/test.yml` and `README.md`, and the version asserted in `test/cli.test.js`.
 
 ## Purpose
 
@@ -12,22 +15,14 @@ No code yet: this file records the design agreed on 2026-12-23. When code lands,
 
 ## Distribution
 
-- npm package installed from a file: `npm install -g webperf-cli-<version>.tgz` (built with `npm pack`), not published to the public registry.
-- The user installs Node themselves (>= 22.19, required by Lighthouse 13). Check the version before importing Lighthouse and print a clear message.
+- npm package installed from a file: `npm install -g webperf-cli-<version>.tgz` (built with `npm pack`), not published to the public registry: the name `webperf-cli` there belongs to someone else, and `private: true` guards against publishing.
+- The user installs Node themselves (>= 22.19, required by Lighthouse 13). Check the version before importing Lighthouse and print a clear message (`bin/webperf.js` must stay free of static imports).
 - npm generates the Windows `webperf.cmd` shim from `bin`; do not write one or bundle `node.exe`.
 - PowerShell may block npm's `.ps1` shim: the README must mention Command Prompt or `webperf.cmd`.
 
-## Commands of the tool (planned)
-
-- `webperf run [url...]`: measure, judge, report
-- `webperf report <file.json>`: re-render or re-judge a saved result without measuring again
-- `webperf init`: write a commented sample config
-- `webperf doctor`: check browser, network to the URL, write permission
-- `webperf help [command]`: help in Vietnamese with copyable examples
-
 ## Architecture decisions
 
-- Flow: measure -> one versioned result object (`schemaVersion`) -> judge -> renderers. `report` enters at the result object, so judging and rendering must never need a browser.
+- Flow: measure -> one versioned result object (`schemaVersion`) -> judge -> renderers. `report` enters at the result object, so judging and rendering must never need a browser; `cli.js` imports `measure.js` and `doctor.js` lazily for the same reason.
 - Call Lighthouse directly, not Lighthouse CI or Playwright. Use the installed Chrome, falling back to Edge.
 - Report the median of several runs (default 5); default device is desktop.
 - TTFB comes from the `metrics` audit (`timeToFirstByte`), not `server-response-time`. TTI is the hidden `interactive` audit.
@@ -56,6 +51,6 @@ These come from the requester's table, whose column headers were cropped: treati
 
 Notifications (callers wrap the output), login flows, INP, scheduling, dashboard.
 
-## Verification limit
+## Windows
 
-There is no Windows machine in development. A release is not done until `webperf doctor` and `webperf run` have passed on a real Windows machine.
+Development has no Windows machine; the `windows-latest` CI job is the check. It installs the packed `.tgz` and runs it from cmd and Windows PowerShell 5.1. JSON output is ASCII-only and `readJson` accepts UTF-16 because PowerShell 5.1 re-encodes redirected output.

@@ -1,0 +1,26 @@
+{
+  "name": "webperf-cli",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CLI đo hiệu năng trang web bằng Lighthouse, so ngưỡng và xuất báo cáo",
+  "type": "module",
+  "bin": {
+    "webperf": "bin/webperf.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:unit": "node --test test/unit.test.js test/cli.test.js"
+  },
+  "dependencies": {
+    "chrome-launcher": "1.2.3",
+    "lighthouse": "13.9.1"
+  }
+}

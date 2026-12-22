@@ -1,0 +1,36 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      # Cài và chạy đúng như người dùng cuối.
+      - run: npm pack
+      - run: npm install -g ./webperf-cli-1.0.0.tgz
+      - run: webperf doctor https://example.com
+      - run: webperf run https://example.com -n 1 --format html,json,csv,junit --out reports
+      - if: runner.os == 'Windows'
+        shell: cmd
+        run: webperf run https://example.com -n 1 --format json > result.json && webperf report result.json
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          webperf.cmd run https://example.com -n 1 --format json > ps.json
+          webperf.cmd report ps.json --format md
